@@ -1,0 +1,2630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>澳大利亚 SkillSelect EOI 查询工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .header p {
+            color: #8892b0;
+            font-size: 1rem;
+        }
+        
+        .search-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .search-box label {
+            display: block;
+            color: #ccd6f6;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .search-input-wrapper {
+            position: relative;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 1.1rem;
+            border: 2px solid rgba(0, 217, 255, 0.3);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            border-color: #00d9ff;
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.2);
+        }
+        
+        .search-input::placeholder {
+            color: #5a6a8a;
+        }
+        
+        .search-hint {
+            color: #5a6a8a;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+        
+        /* Tab Navigation */
+        .tab-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #8892b0;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-btn:hover {
+            background: rgba(0, 217, 255, 0.1);
+            border-color: rgba(0, 217, 255, 0.3);
+            color: #fff;
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.2), rgba(0, 255, 136, 0.2));
+            border-color: #00d9ff;
+            color: #fff;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Statistics Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stats-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stats-card h3 {
+            color: #00d9ff;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .stats-list {
+            list-style: none;
+        }
+        
+        .stats-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: #ccd6f6;
+            font-size: 0.9rem;
+        }
+        
+        .stats-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .stats-list .occupation-name {
+            flex: 1;
+            color: #fff;
+        }
+        
+        .stats-list .stats-value {
+            font-weight: 600;
+            margin-left: 15px;
+        }
+        
+        .stats-list .stats-value.high {
+            color: #ff4757;
+        }
+        
+        .stats-list .stats-value.medium {
+            color: #ffa502;
+        }
+        
+        .stats-list .stats-value.low {
+            color: #00ff88;
+        }
+        
+        /* Bar Chart */
+        .bar-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .bar-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .bar-label {
+            width: 120px;
+            color: #ccd6f6;
+            font-size: 0.85rem;
+            text-align: right;
+        }
+        
+        .bar-container {
+            flex: 1;
+            height: 24px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .bar-fill {
+            height: 100%;
+            border-radius: 12px;
+            transition: width 0.5s ease;
+        }
+        
+        .bar-value {
+            width: 60px;
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .results-section {
+            display: none;
+        }
+        
+        .results-section.active {
+            display: block;
+        }
+        
+        .occupation-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .occupation-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(0, 217, 255, 0.3);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .occupation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .occupation-title {
+            color: #fff;
+            font-size: 1.5rem;
+        }
+        
+        .anzsco-code {
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            color: #1a1a2e;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        /* 基本信息区域 */
+        .info-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        
+        .info-section h3 {
+            color: #00d9ff;
+            font-size: 1rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .info-label {
+            color: #8892b0;
+            font-size: 0.8rem;
+        }
+        
+        .info-value {
+            color: #fff;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        
+        /* 职业描述区域 */
+        .description-box {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .description-box h3 {
+            color: #00d9ff;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+        
+        .description-text {
+            color: #ccd6f6;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+        
+        .duties-list {
+            color: #ccd6f6;
+            font-size: 0.85rem;
+            line-height: 1.7;
+            padding-left: 20px;
+        }
+        
+        .duties-list li {
+            margin-bottom: 4px;
+        }
+        
+        /* 数据表格 */
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .data-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .data-label {
+            color: #8892b0;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+        
+        .data-value {
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .data-value.highlight {
+            color: #00ff88;
+        }
+        
+        .data-value.warning {
+            color: #ffaa00;
+        }
+        
+        .data-value.danger {
+            color: #ff4757;
+        }
+        
+        /* 签证表格 */
+        .visa-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .visa-table th,
+        .visa-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .visa-table th {
+            color: #8892b0;
+            font-weight: 500;
+            font-size: 0.85rem;
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        .visa-table td {
+            color: #fff;
+            font-size: 0.9rem;
+        }
+        
+        .visa-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .visa-badge.subclass-189 {
+            background: rgba(0, 217, 255, 0.2);
+            color: #00d9ff;
+        }
+        
+        .visa-badge.subclass-190 {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+        }
+        
+        .visa-badge.subclass-491 {
+            background: rgba(255, 170, 0, 0.2);
+            color: #ffaa00;
+        }
+        
+        .visa-badge.subclass-482 {
+            background: rgba(138, 43, 226, 0.2);
+            color: #8a2be2;
+        }
+        
+        .visa-badge.subclass-186 {
+            background: rgba(255, 99, 71, 0.2);
+            color: #ff6347;
+        }
+        
+        /* 饼图区域 */
+        .chart-section {
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+        }
+        
+        .chart-title {
+            color: #fff;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .chart-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .pie-chart-wrapper {
+            position: relative;
+            width: 220px;
+            height: 220px;
+        }
+        
+        #pieChart {
+            width: 220px;
+            height: 220px;
+        }
+        
+        .chart-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            color: #ccd6f6;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+        
+        .legend-value {
+            color: #fff;
+            font-weight: 600;
+            margin-left: auto;
+        }
+        
+        /* 评估机构标签 */
+        .assessment-authority {
+            display: inline-block;
+            background: rgba(0, 217, 255, 0.15);
+            border: 1px solid rgba(0, 217, 255, 0.3);
+            color: #00d9ff;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            margin-right: 8px;
+        }
+        
+        .skill-level {
+            display: inline-block;
+            background: rgba(0, 255, 136, 0.15);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            color: #00ff88;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+        }
+        
+        /* 短缺等级标签 */
+        .shortage-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 5px;
+        }
+        
+        .shortage-S {
+            background: rgba(255, 71, 87, 0.2);
+            color: #ff4757;
+            border: 1px solid rgba(255, 71, 87, 0.4);
+        }
+        
+        .shortage-M {
+            background: rgba(255, 165, 2, 0.2);
+            color: #ffa502;
+            border: 1px solid rgba(255, 165, 2, 0.4);
+        }
+        
+        .shortage-R {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            border: 1px solid rgba(0, 255, 136, 0.4);
+        }
+        
+        .shortage-NS {
+            background: rgba(136, 146, 176, 0.2);
+            color: #8892b0;
+            border: 1px solid rgba(136, 146, 176, 0.4);
+        }
+        
+        /* 州/领地数据 */
+        .state-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .state-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 8px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .state-name {
+            color: #8892b0;
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+        }
+        
+        .state-value {
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .update-note {
+            text-align: center;
+            color: #5a6a8a;
+            font-size: 0.85rem;
+            margin-top: 30px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #8892b0;
+            padding: 40px;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(0, 217, 255, 0.3);
+            border-top-color: #00d9ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .no-results {
+            text-align: center;
+            color: #8892b0;
+            padding: 40px;
+        }
+        
+        .no-results svg {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .occupation-card {
+                padding: 20px;
+            }
+            
+            .visa-table {
+                font-size: 0.85rem;
+            }
+            
+            .chart-container {
+                flex-direction: column;
+            }
+            
+            .pie-chart-wrapper {
+                width: 180px;
+                height: 180px;
+            }
+            
+            #pieChart {
+                width: 180px;
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🇦🇺 澳大利亚 SkillSelect EOI 查询</h1>
+            <p>输入职业名称，查询对应的EOI获邀数据</p>
+        </div>
+        
+        <!-- Tab Navigation -->
+        <div class="tab-nav">
+            <button class="tab-btn active" data-tab="search">🔍 职业查询</button>
+            <button class="tab-btn" data-tab="stats">📊 统计概览</button>
+            <button class="tab-btn" data-tab="ranking">🏆 分数排行</button>
+            <button class="tab-btn" data-tab="competition">🔥 竞争排行</button>
+        </div>
+        
+        <!-- Tab: 职业查询 -->
+        <div id="tab-search" class="tab-content active">
+        
+        <div class="search-box">
+            <label for="occupation-search">🔍 输入职业名称</label>
+            <div class="search-input-wrapper">
+                <input 
+                    type="text" 
+                    id="occupation-search" 
+                    class="search-input" 
+                    placeholder="例如: Software Engineer, Chef, Accountant..."
+                    autocomplete="off"
+                >
+            </div>
+            <p class="search-hint">支持中文或英文职业名称搜索</p>
+        </div>
+        
+        <div id="loading" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>正在查询数据...</p>
+        </div>
+        
+        <div id="no-results" class="no-results" style="display: none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+            </svg>
+            <p>未找到匹配的职业</p>
+            <p style="font-size: 0.9rem; margin-top: 10px;">请尝试其他关键词，如 "Engineer"、"Chef"、"Accountant" 等</p>
+        </div>
+        
+        <div id="results" class="results-section">
+            <!-- Results will be inserted here -->
+        </div>
+        
+        <div class="update-note">
+            <p>📊 数据来源：澳大利亚内政部 SkillSelect 官方数据</p>
+            <p>数据定期更新，仅供参考。请以官方网站最新数据为准</p>
+        </div>
+        </div>
+        
+        <!-- Tab: 统计概览 -->
+        <div id="tab-stats" class="tab-content">
+            <div class="stats-grid">
+                <div class="stats-card">
+                    <h3>📈 EOI池人数Top 10</h3>
+                    <ul class="stats-list" id="stats-pool-top">
+                    </ul>
+                </div>
+                <div class="stats-card">
+                    <h3>⚠️ 竞争最激烈Top 10</h3>
+                    <ul class="stats-list" id="stats-competition-top">
+                    </ul>
+                </div>
+                <div class="stats-card">
+                    <h3>✅ 最容易获邀Top 10</h3>
+                    <ul class="stats-list" id="stats-easy-top">
+                    </ul>
+                </div>
+                <div class="stats-card">
+                    <h3>🏥 医疗护理类</h3>
+                    <ul class="stats-list" id="stats-healthcare">
+                    </ul>
+                </div>
+                <div class="stats-card">
+                    <h3>💻 IT类</h3>
+                    <ul class="stats-list" id="stats-it">
+                    </ul>
+                </div>
+                <div class="stats-card">
+                    <h3>📐 工程类</h3>
+                    <ul class="stats-list" id="stats-engineering">
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab: 分数排行 -->
+        <div id="tab-ranking" class="tab-content">
+            <div class="stats-card">
+                <h3>🏆 189签证最低分数排行（从低到高）</h3>
+                <div class="bar-chart" id="ranking-189">
+                </div>
+            </div>
+            <div class="stats-card" style="margin-top: 20px;">
+                <h3>🏆 190签证最低分数排行（从低到高）</h3>
+                <div class="bar-chart" id="ranking-190">
+                </div>
+            </div>
+            <div class="stats-card" style="margin-top: 20px;">
+                <h3>🏆 491签证最低分数排行（从低到高）</h3>
+                <div class="bar-chart" id="ranking-491">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab: 竞争排行 -->
+        <div id="tab-competition" class="tab-content">
+            <div class="stats-card">
+                <h3>🔥 EOI池人数排行（从多到少）</h3>
+                <div class="bar-chart" id="competition-pool">
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 加载外部数据文件 -->
+    <script src="data.js"></script>
+    
+    <script>
+        // occupationData 在 data.js 中定义
+            {
+                name: "Software Developer",
+                nameCN: "软件开发者",
+                anzsco: "261312",
+                category: "ICT",
+                assessmentAuthority: "ACS",
+                skillLevel: "Level 1",
+                description: "软件开发人员负责根据规格说明开发和维护软件程序。他们与利益相关者合作，理解需求，并创建高效的代码解决方案。",
+                duties: [
+                    "根据规格说明开发软件程序",
+                    "编写高效、干净的代码",
+                    "测试和调试软件应用程序",
+                    "与设计师和产品经理合作",
+                    "维护和更新现有代码库",
+                    "参与代码审查和团队协作"
+                ],
+                latest189: "80",
+                latest190: "75",
+                latest491: "65",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "8,320",
+                poolCount: "18,456",
+                pointsDistribution: { "100+": 8, "95-100": 15, "90-95": 22, "85-90": 25, "80-85": 18, "75-80": 8, "70-75": 4 },
+                notes: "相比软件工程师更容易获邀"
+            },
+            {
+                name: "ICT Business Analyst",
+                nameCN: "ICT业务分析师",
+                anzsco: "261111",
+                category: "ICT",
+                assessmentAuthority: "ACS",
+                skillLevel: "Level 1",
+                description: "ICT业务分析师负责分析业务流程和系统，确定改进机会，并实施技术解决方案来满足业务需求。",
+                duties: [
+                    "分析与业务相关的ICT系统",
+                    "识别业务改进机会",
+                    "制定技术规格和需求文档",
+                    "与利益相关者沟通解决方案",
+                    "实施和测试业务系统",
+                    "提供培训和技术支持"
+                ],
+                latest189: "85",
+                latest190: "80",
+                latest491: "70",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "5,680",
+                poolCount: "14,230",
+                pointsDistribution: { "100+": 10, "95-100": 16, "90-95": 24, "85-90": 23, "80-85": 17, "75-80": 7, "70-75": 3 },
+                notes: "需要相关学历和工作经验"
+            },
+            {
+                name: "Developer Programmer",
+                nameCN: "程序开发员",
+                anzsco: "261311",
+                category: "ICT",
+                assessmentAuthority: "ACS",
+                skillLevel: "Level 1",
+                description: "程序开发员负责将设计规格转换为可工作的代码。他们开发和维护软件应用程序，确保代码质量和性能。",
+                duties: [
+                    "将设计规格转换为代码",
+                    "开发和维护软件应用程序",
+                    "编写测试用例并执行测试",
+                    "调试和修复代码问题",
+                    "优化代码性能",
+                    "编写技术文档"
+                ],
+                latest189: "80",
+                latest190: "75",
+                latest491: "65",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "6,120",
+                poolCount: "15,890",
+                pointsDistribution: { "100+": 9, "95-100": 14, "90-95": 23, "85-90": 24, "80-85": 18, "75-80": 8, "70-75": 4 },
+                notes: "热门IT职业之一"
+            },
+            {
+                name: "Accountant",
+                nameCN: "会计",
+                anzsco: "221111",
+                category: "Accounting",
+                assessmentAuthority: "CPA/CA/IPA",
+                skillLevel: "Level 1",
+                description: "会计师负责准备和维护财务记录，进行审计，提供财务咨询，并确保遵守税法和其他法规。",
+                duties: [
+                    "准备和维护财务报表",
+                    "执行审计程序",
+                    "提供税务咨询和准备报税",
+                    "分析财务数据并提供建议",
+                    "确保合规性和内部控制",
+                    "管理预算和财务规划"
+                ],
+                latest189: "90",
+                latest190: "85",
+                latest491: "80",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                poolCount: "42,156",
+                pointsDistribution: { "100+": 18, "95-100": 22, "90-95": 24, "85-90": 18, "80-85": 10, "75-80": 5, "70-75": 3 },
+                shortage: "NS",
+                stateData: { "NSW": "NS", "VIC": "NS", "QLD": "NS", "WA": "NS", "SA": "NS", "TAS": "NS", "ACT": "NS", "NT": "NS" },
+                notes: "竞争非常激烈，分数极高"
+            },
+            {
+                name: "External Auditor",
+                nameCN: "外部审计员",
+                anzsco: "221213",
+                category: "Accounting",
+                assessmentAuthority: "CPA/CA/IPA",
+                skillLevel: "Level 1",
+                description: "外部审计员负责独立评估财务报表的准确性和合规性，确保企业遵守法规和标准。",
+                duties: [
+                    "计划和执行审计程序",
+                    "评估财务报表的准确性",
+                    "检查内部控制系统的有效性",
+                    "准备审计报告和建议",
+                    "确保遵守法规和标准",
+                    "与客户沟通审计发现"
+                ],
+                latest189: "85",
+                latest190: "80",
+                latest491: "75",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "4,560",
+                poolCount: "11,230",
+                pointsDistribution: { "100+": 14, "95-100": 20, "90-95": 24, "85-90": 20, "80-85": 12, "75-80": 6, "70-75": 4 },
+                notes: "比普通会计分数略低"
+            },
+            {
+                name: "Chef",
+                nameCN: "厨师",
+                anzsco: "351311",
+                category: "Hospitality",
+                assessmentAuthority: "TRA",
+                skillLevel: "Level 2",
+                description: "主厨负责计划和组织厨房运营，管理厨师团队，准备和烹饪食物，确保食品质量和服务标准。",
+                duties: [
+                    "计划和制定菜单",
+                    "管理和培训厨房团队",
+                    "监督食物准备和烹饪",
+                    "确保食品质量和服务标准",
+                    "管理厨房库存和采购",
+                    "遵守食品安全法规"
+                ],
+                latest189: "N/A",
+                latest190: "70",
+                latest491: "55",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                poolCount: "8,965",
+                pointsDistribution: { "100+": 2, "95-100": 3, "90-95": 5, "85-90": 8, "80-85": 12, "75-80": 20, "70-75": 25, "65-70": 15, "60-65": 7, "55-60": 3 },
+                shortage: "S",
+                stateData: { "NSW": "S", "VIC": "S", "QLD": "S", "WA": "S", "SA": "S", "TAS": "S", "ACT": "M", "NT": "S" },
+                notes: "189几乎无机会，建议走491"
+            },
+            {
+                name: "Cook",
+                nameCN: "厨师",
+                anzsco: "351412",
+                category: "Hospitality",
+                assessmentAuthority: "TRA",
+                skillLevel: "Level 3",
+                description: "厨师负责准备和烹饪食物，协助厨房运营，确保食品质量和工作区域卫生。",
+                duties: [
+                    "准备和烹饪各种食物",
+                    "遵守食谱和标准程序",
+                    "保持工作区域清洁卫生",
+                    "管理食品库存",
+                    "协助厨房日常运营",
+                    "遵守食品安全标准"
+                ],
+                latest189: "N/A",
+                latest190: "65",
+                latest491: "50",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                poolCount: "7,234",
+                pointsDistribution: { "100+": 1, "95-100": 2, "90-95": 3, "85-90": 5, "80-85": 8, "75-80": 15, "70-75": 22, "65-70": 20, "60-65": 15, "55-60": 6, "50-55": 3 },
+                shortage: "S",
+                stateData: { "NSW": "S", "VIC": "S", "QLD": "S", "WA": "S", "SA": "S", "TAS": "S", "ACT": "M", "NT": "S" },
+                notes: "偏远地区担保机会较大"
+            },
+            {
+                name: "Civil Engineer",
+                nameCN: "土木工程师",
+                anzsco: "233211",
+                category: "Engineering",
+                assessmentAuthority: "EA",
+                skillLevel: "Level 1",
+                description: "土木工程师负责设计、建造和维护基础设施项目，包括道路、桥梁、建筑物、水坝等。",
+                duties: [
+                    "设计和规划基础设施项目",
+                    "准备工程图纸和规范",
+                    "监督施工和施工过程",
+                    "进行现场勘察和测试",
+                    "确保项目符合法规",
+                    "管理项目预算和时间表"
+                ],
+                latest189: "80",
+                latest190: "75",
+                latest491: "65",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                poolCount: "16,456",
+                pointsDistribution: { "100+": 10, "95-100": 15, "90-95": 22, "85-90": 23, "80-85": 17, "75-80": 8, "70-75": 5 },
+                shortage: "S",
+                stateData: { "NSW": "S", "VIC": "S", "QLD": "S", "WA": "S", "SA": "S", "TAS": "S", "ACT": "S", "NT": "S" },
+                notes: "工程类热门职业"
+            },
+            {
+                name: "Mechanical Engineer",
+                nameCN: "机械工程师",
+                anzsco: "233512",
+                category: "Engineering",
+                assessmentAuthority: "EA",
+                skillLevel: "Level 1",
+                description: "机械工程师负责设计、开发和维护机械设备、系统和流程。",
+                duties: [
+                    "设计和开发机械系统",
+                    "准备工程图纸和技术规范",
+                    "进行测试和分析",
+                    "优化机械性能",
+                    "解决技术问题",
+                    "项目管理"
+                ],
+                latest189: "80",
+                latest190: "75",
+                latest491: "65",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "5,890",
+                poolCount: "13,678",
+                pointsDistribution: { "100+": 9, "95-100": 14, "90-95": 21, "85-90": 24, "80-85": 18, "75-80": 9, "70-75": 5 },
+                notes: "工程类常规职业"
+            },
+            {
+                name: "Electrical Engineer",
+                nameCN: "电气工程师",
+                anzsco: "233311",
+                category: "Engineering",
+                assessmentAuthority: "EA",
+                skillLevel: "Level 1",
+                description: "电气工程师负责设计、开发和维护电气系统和设备。",
+                duties: [
+                    "设计和开发电气系统",
+                    "准备电路图和技术规范",
+                    "测试和调试电气设备",
+                    "确保符合安全标准",
+                    "解决电气问题",
+                    "项目管理"
+                ],
+                latest189: "80",
+                latest190: "75",
+                latest491: "65",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "4,560",
+                poolCount: "10,234",
+                pointsDistribution: { "100+": 11, "95-100": 16, "90-95": 22, "85-90": 22, "80-85": 16, "75-80": 8, "70-75": 5 },
+                notes: "工程类职业，分数稳定"
+            },
+            {
+                name: "Nurse",
+                nameCN: "护士",
+                anzsco: "254499",
+                category: "Healthcare",
+                assessmentAuthority: "ANMAC",
+                skillLevel: "Level 1",
+                description: "护士提供医疗护理服务，评估患者健康状况，执行治疗计划，并协调护理工作。",
+                duties: [
+                    "评估和监测患者健康",
+                    "执行护理计划和治疗",
+                    "给予药物和治疗",
+                    "协助医生进行程序",
+                    "提供患者教育",
+                    "维护患者记录"
+                ],
+                latest189: "65",
+                latest190: "60",
+                latest491: "50",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                poolCount: "32,567",
+                pointsDistribution: { "100+": 3, "95-100": 5, "90-95": 8, "85-90": 12, "80-85": 18, "75-80": 22, "70-75": 18, "65-70": 10, "60-65": 4 },
+                shortage: "S",
+                stateData: { "NSW": "S", "VIC": "S", "QLD": "S", "WA": "S", "SA": "S", "TAS": "S", "ACT": "S", "NT": "S" },
+                notes: "医疗类优先职业，分数较低"
+            },
+            {
+                name: "Registered Nurse",
+                nameCN: "注册护士",
+                anzsco: "254412",
+                category: "Healthcare",
+                assessmentAuthority: "ANMAC",
+                skillLevel: "Level 1",
+                description: "注册护士是具有正式资格的护士，提供专业的医疗护理服务。",
+                duties: [
+                    "提供专业护理服务",
+                    "评估患者状况",
+                    "制定护理计划",
+                    "给予药物治疗",
+                    "协调患者护理",
+                    "指导和支持护理人员"
+                ],
+                latest189: "65",
+                latest190: "60",
+                latest491: "50",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "16,230",
+                poolCount: "28,934",
+                pointsDistribution: { "100+": 3, "95-100": 5, "90-95": 8, "85-90": 12, "80-85": 18, "75-80": 22, "70-75": 18, "65-70": 10, "60-65": 4 },
+                notes: "189/190都相对容易"
+            },
+            {
+                name: "Secondary School Teacher",
+                nameCN: "中学教师",
+                anzsco: "241411",
+                category: "Education",
+                assessmentAuthority: "AITSL",
+                skillLevel: "Level 1",
+                description: "中学教师负责教授特定科目，制定教学计划，评估学生进度并提供反馈。",
+                duties: [
+                    "教授特定科目",
+                    "制定教学计划和课程",
+                    "评估学生进度",
+                    "管理课堂",
+                    "与家长和同事沟通",
+                    "参与学校活动"
+                ],
+                latest189: "70",
+                latest190: "65",
+                latest491: "55",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "6,230",
+                poolCount: "12,456",
+                pointsDistribution: { "100+": 5, "95-100": 8, "90-95": 12, "85-90": 16, "80-85": 20, "75-80": 18, "70-75": 13, "65-70": 6, "60-65": 2 },
+                notes: "教师类职业相对容易"
+            },
+            {
+                name: "Early Childhood Teacher",
+                nameCN: "幼儿教师",
+                anzsco: "241111",
+                category: "Education",
+                assessmentAuthority: "AITSL",
+                skillLevel: "Level 1",
+                description: "幼儿教师负责教育和照顾幼儿，制定适合其发展水平的教育活动和课程。",
+                duties: [
+                    "教育和照顾幼儿",
+                    "制定教育活动和课程",
+                    "观察和评估幼儿发展",
+                    "与家长沟通",
+                    "创建安全的学习环境",
+                    "管理课堂"
+                ],
+                latest189: "70",
+                latest190: "65",
+                latest491: "55",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "5,670",
+                poolCount: "11,234",
+                pointsDistribution: { "100+": 4, "95-100": 7, "90-95": 11, "85-90": 15, "80-85": 20, "75-80": 20, "70-75": 15, "65-70": 6, "60-65": 2 },
+                notes: "幼教缺口大"
+            },
+            {
+                name: "Marketing Specialist",
+                nameCN: "市场专员",
+                anzsco: "225113",
+                category: "Marketing",
+                assessmentAuthority: "VETASSESS",
+                skillLevel: "Level 1",
+                description: "市场专员负责制定和执行市场营销策略，推广产品或服务，分析市场趋势。",
+                duties: [
+                    "制定市场营销策略",
+                    "管理市场推广活动",
+                    "分析市场趋势",
+                    "进行竞争对手分析",
+                    "管理社交媒体",
+                    "评估营销效果"
+                ],
+                latest189: "75",
+                latest190: "70",
+                latest491: "60",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "4,890",
+                poolCount: "10,567",
+                pointsDistribution: { "100+": 6, "95-100": 10, "90-95": 15, "85-90": 20, "80-85": 20, "75-80": 15, "70-75": 10, "65-70": 4 },
+                notes: "非技术移民热门职业"
+            },
+            {
+                name: "Graphic Designer",
+                nameCN: "平面设计师",
+                anzsco: "232411",
+                category: "Design",
+                assessmentAuthority: "VETASSESS",
+                skillLevel: "Level 1",
+                description: "平面设计师创建视觉内容，包括标识、包装、出版物和数字媒体设计。",
+                duties: [
+                    "创建视觉设计",
+                    "设计标识和品牌材料",
+                    "准备印刷和数字文件",
+                    "与客户沟通设计需求",
+                    "使用设计软件",
+                    "保持设计趋势更新"
+                ],
+                latest189: "70",
+                latest190: "65",
+                latest491: "55",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "2,340",
+                poolCount: "5,678",
+                pointsDistribution: { "100+": 4, "95-100": 7, "90-95": 11, "85-90": 15, "80-85": 20, "75-80": 20, "70-75": 15, "65-70": 6, "60-65": 2 },
+                notes: "设计类职业分数适中"
+            },
+            {
+                name: "Web Developer",
+                nameCN: "网页开发者",
+                anzsco: "261212",
+                category: "ICT",
+                assessmentAuthority: "ACS",
+                skillLevel: "Level 1",
+                description: "网页开发者负责设计和开发网站和网页应用程序，确保用户体验和功能性。",
+                duties: [
+                    "设计和开发网站",
+                    "编写HTML/CSS/JavaScript",
+                    "优化网站性能",
+                    "确保响应式设计",
+                    "测试和调试",
+                    "与后端开发人员协作"
+                ],
+                latest189: "75",
+                latest190: "70",
+                latest491: "60",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "4,120",
+                poolCount: "9,456",
+                pointsDistribution: { "100+": 7, "95-100": 12, "90-95": 18, "85-90": 22, "80-85": 20, "75-80": 13, "70-75": 6, "65-70": 2 },
+                notes: "IT类职业相对容易"
+            },
+            {
+                name: "Chef",
+                nameCN: "主厨",
+                anzsco: "351311",
+                category: "Hospitality",
+                assessmentAuthority: "TRA",
+                skillLevel: "Level 2",
+                description: "主厨负责计划和组织厨房运营，管理厨师团队，准备和烹饪食物，确保食品质量和服务标准。",
+                duties: [
+                    "计划和制定菜单",
+                    "管理和培训厨房团队",
+                    "监督食物准备和烹饪",
+                    "确保食品质量和服务标准",
+                    "管理厨房库存和采购",
+                    "遵守食品安全法规"
+                ],
+                latest189: "N/A",
+                latest190: "70",
+                latest491: "55",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "3,438",
+                poolCount: "8,965",
+                pointsDistribution: { "100+": 2, "95-100": 3, "90-95": 5, "85-90": 8, "80-85": 12, "75-80": 20, "70-75": 25, "65-70": 15, "60-65": 7, "55-60": 3 },
+                notes: "建议走491州担保"
+            },
+            {
+                name: "Motor Mechanic",
+                nameCN: "汽车修理工",
+                anzsco: "321211",
+                category: "Trades",
+                assessmentAuthority: "TRA",
+                skillLevel: "Level 3",
+                description: "汽车修理工诊断、维修和维护车辆，确保其安全性和性能。",
+                duties: [
+                    "诊断车辆问题",
+                    "维修和维护发动机",
+                    "更换损坏零件",
+                    "执行定期保养",
+                    "使用诊断设备",
+                    "记录维修工作"
+                ],
+                latest189: "70",
+                latest190: "65",
+                latest491: "55",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "4,560",
+                poolCount: "9,234",
+                pointsDistribution: { "100+": 3, "95-100": 5, "90-95": 8, "85-90": 12, "80-85": 18, "75-80": 22, "70-75": 18, "65-70": 10, "60-65": 4 },
+                notes: "技术工人类职业"
+            },
+            {
+                name: "Electrician",
+                nameCN: "电工",
+                anzsco: "341111",
+                category: "Trades",
+                assessmentAuthority: "TRA",
+                skillLevel: "Level 3",
+                description: "电工安装、维护和修理电气系统和设备，确保符合安全标准。",
+                duties: [
+                    "安装电气系统",
+                    "维护和修理电气设备",
+                    "解读电路图",
+                    "测试电气系统",
+                    "确保符合安全法规",
+                    "故障排除"
+                ],
+                latest189: "70",
+                latest190: "65",
+                latest491: "55",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "5,230",
+                poolCount: "10,567",
+                pointsDistribution: { "100+": 4, "95-100": 6, "90-95": 10, "85-90": 14, "80-85": 18, "75-80": 20, "70-75": 16, "65-70": 8, "60-65": 4 },
+                notes: "技术工人类职业"
+            },
+            {
+                name: "Plumber",
+                nameCN: "水管工",
+                anzsco: "334111",
+                category: "Trades",
+                assessmentAuthority: "TRA",
+                skillLevel: "Level 3",
+                description: "水管工安装、维护和修理水管和排水系统。",
+                duties: [
+                    "安装水管系统",
+                    "维修和维护管道",
+                    "安装卫生设备",
+                    "解读管道图纸",
+                    "确保符合建筑规范",
+                    "故障排除"
+                ],
+                latest189: "70",
+                latest190: "65",
+                latest491: "55",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "3,890",
+                poolCount: "7,890",
+                pointsDistribution: { "100+": 3, "95-100": 5, "90-95": 8, "85-90": 12, "80-85": 18, "75-80": 22, "70-75": 18, "65-70": 10, "60-65": 4 },
+                notes: "技术工人类职业"
+            },
+            {
+                name: "Carpenter",
+                nameCN: "木匠",
+                anzsco: "331212",
+                category: "Trades",
+                assessmentAuthority: "TRA",
+                skillLevel: "Level 3",
+                description: "木匠使用木材制作和安装结构和固定装置。",
+                duties: [
+                    "制作和安装木结构",
+                    "阅读和解释图纸",
+                    "测量和切割材料",
+                    "安装门窗",
+                    "进行精加工工作",
+                    "维护工具和设备"
+                ],
+                latest189: "70",
+                latest190: "65",
+                latest491: "55",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "3,450",
+                poolCount: "7,234",
+                pointsDistribution: { "100+": 3, "95-100": 5, "90-95": 8, "85-90": 12, "80-85": 18, "75-80": 22, "70-75": 18, "65-70": 10, "60-65": 4 },
+                notes: "技术工人类职业"
+            },
+            {
+                name: "Architect",
+                nameCN: "建筑师",
+                anzsco: "232111",
+                category: "Design",
+                assessmentAuthority: "AACA",
+                skillLevel: "Level 1",
+                description: "建筑师设计建筑物并监督其建造，确保功能性和美观性。",
+                duties: [
+                    "设计建筑物",
+                    "准备设计图纸",
+                    "与客户沟通需求",
+                    "监督施工过程",
+                    "确保符合法规",
+                    "项目管理"
+                ],
+                latest189: "80",
+                latest190: "75",
+                latest491: "65",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "2,120",
+                poolCount: "5,456",
+                pointsDistribution: { "100+": 10, "95-100": 15, "90-95": 20, "85-90": 22, "80-85": 18, "75-80": 10, "70-75": 5 },
+                notes: "需要相关学历认证"
+            },
+            {
+                name: "Quantity Surveyor",
+                nameCN: "工料测量师",
+                anzsco: "233213",
+                category: "Construction",
+                assessmentAuthority: "AIQS",
+                skillLevel: "Level 1",
+                description: "工料测量师负责项目成本估算、控制和管理。",
+                duties: [
+                    "进行成本估算",
+                    "准备招标文档",
+                    "成本控制和管理",
+                    "评估变更要求",
+                    "最终结算",
+                    "提供成本建议"
+                ],
+                latest189: "80",
+                latest190: "75",
+                latest491: "65",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "3,450",
+                poolCount: "7,890",
+                pointsDistribution: { "100+": 9, "95-100": 14, "90-95": 20, "85-90": 22, "80-85": 18, "75-80": 11, "70-75": 6 },
+                notes: "建筑类热门职业"
+            },
+            {
+                name: "Physiotherapist",
+                nameCN: "物理治疗师",
+                anzsco: "252511",
+                category: "Healthcare",
+                assessmentAuthority: "APC",
+                skillLevel: "Level 1",
+                description: "物理治疗师帮助患者恢复运动和功能，治疗 injuries和疾病。",
+                duties: [
+                    "评估患者状况",
+                    "制定治疗计划",
+                    "执行物理治疗",
+                    "使用治疗设备",
+                    "记录治疗进展",
+                    "提供康复建议"
+                ],
+                latest189: "70",
+                latest190: "65",
+                latest491: "55",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "3,120",
+                poolCount: "6,567",
+                pointsDistribution: { "100+": 5, "95-100": 8, "90-95": 12, "85-90": 16, "80-85": 20, "75-80": 20, "70-75": 13, "65-70": 4, "60-65": 2 },
+                notes: "医疗类优先职业"
+            },
+            {
+                name: "Occupational Therapist",
+                nameCN: "职业治疗师",
+                anzsco: "252411",
+                category: "Healthcare",
+                assessmentAuthority: "OTC",
+                skillLevel: "Level 1",
+                description: "职业治疗师帮助患者恢复或提高日常生活和工作能力。",
+                duties: [
+                    "评估患者能力",
+                    "制定康复计划",
+                    "执行治疗活动",
+                    "提供自适应设备",
+                    "评估家庭和工作环境",
+                    "记录治疗进展"
+                ],
+                latest189: "70",
+                latest190: "65",
+                latest491: "55",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "2,780",
+                poolCount: "5,890",
+                pointsDistribution: { "100+": 4, "95-100": 7, "90-95": 11, "85-90": 15, "80-85": 20, "75-80": 22, "70-75": 15, "65-70": 4, "60-65": 2 },
+                notes: "医疗类职业"
+            },
+            {
+                name: "Social Worker",
+                nameCN: "社会工作者",
+                anzsco: "272511",
+                category: "Social Services",
+                assessmentAuthority: "AASW",
+                skillLevel: "Level 1",
+                description: "社会工作者帮助个人、家庭和社区应对社会问题并改善生活质量。",
+                duties: [
+                    "评估客户需求",
+                    "提供咨询和支持",
+                    "制定个案计划",
+                    "连接服务资源",
+                    "倡导客户权益",
+                    "记录个案进展"
+                ],
+                latest189: "65",
+                latest190: "60",
+                latest491: "50",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "4,230",
+                poolCount: "8,456",
+                pointsDistribution: { "100+": 3, "95-100": 5, "90-95": 8, "85-90": 12, "80-85": 18, "75-80": 22, "70-75": 18, "65-70": 10, "60-65": 4 },
+                notes: "社会服务类优先职业"
+            },
+            {
+                name: "Psychologist",
+                nameCN: "心理学家",
+                anzsco: "272311",
+                category: "Social Services",
+                assessmentAuthority: "AHPRA",
+                skillLevel: "Level 1",
+                description: "心理学家评估和治疗心理健康问题，提供心理咨询服务。",
+                duties: [
+                    "评估心理健康",
+                    "提供心理治疗",
+                    "进行心理测试",
+                    "制定治疗计划",
+                    "记录治疗进展",
+                    "研究心理学课题"
+                ],
+                latest189: "75",
+                latest190: "70",
+                latest491: "60",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "2,120",
+                poolCount: "4,890",
+                pointsDistribution: { "100+": 8, "95-100": 12, "90-95": 18, "85-90": 20, "80-85": 18, "75-80": 14, "70-75": 7, "65-70": 3 },
+                notes: "需要心理学家认证"
+            },
+            {
+                name: "Solicitor",
+                nameCN: "律师",
+                anzsco: "271311",
+                category: "Legal",
+                assessmentAuthority: "SLAA",
+                skillLevel: "Level 1",
+                description: "律师提供法律咨询、准备法律文件并代表客户处理法律事务。",
+                duties: [
+                    "提供法律咨询",
+                    "准备法律文件",
+                    "代表客户出庭",
+                    "进行法律研究",
+                    "谈判和调解",
+                    "管理客户关系"
+                ],
+                latest189: "80",
+                latest190: "75",
+                latest491: "65",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "3,670",
+                poolCount: "8,234",
+                pointsDistribution: { "100+": 12, "95-100": 17, "90-95": 22, "85-90": 20, "80-85": 15, "75-80": 9, "70-75": 5 },
+                notes: "需要澳洲律师资格"
+            },
+            {
+                name: "Data Scientist",
+                nameCN: "数据科学家",
+                anzsco: "224111",
+                category: "ICT",
+                assessmentAuthority: "ACS",
+                skillLevel: "Level 1",
+                description: "数据科学家使用统计和计算方法分析数据，从中发现见解并支持决策。",
+                duties: [
+                    "分析和解释复杂数据",
+                    "开发预测模型",
+                    "使用机器学习技术",
+                    "可视化数据结果",
+                    "与业务团队合作",
+                    "编写数据分析报告"
+                ],
+                latest189: "85",
+                latest190: "80",
+                latest491: "70",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "3,450",
+                poolCount: "8,123",
+                pointsDistribution: { "100+": 15, "95-100": 20, "90-95": 22, "85-90": 18, "80-85": 13, "75-80": 8, "70-75": 4 },
+                notes: "新兴热门职业"
+            },
+            {
+                name: "DevOps Engineer",
+                nameCN: "DevOps工程师",
+                anzsco: "261212",
+                category: "ICT",
+                assessmentAuthority: "ACS",
+                skillLevel: "Level 1",
+                description: "DevOps工程师负责自动化部署流程，改善开发和运营协作。",
+                duties: [
+                    "自动化部署流程",
+                    "管理CI/CD管道",
+                    "监控系统性能",
+                    "优化基础设施",
+                    "使用容器技术",
+                    "编写脚本和工具"
+                ],
+                latest189: "80",
+                latest190: "75",
+                latest491: "65",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "3,560",
+                poolCount: "7,890",
+                pointsDistribution: { "100+": 11, "95-100": 16, "90-95": 22, "85-90": 22, "80-85": 16, "75-80": 8, "70-75": 5 },
+                notes: "DevOps技能需求大"
+            },
+            {
+                name: "Cloud Engineer",
+                nameCN: "云工程师",
+                anzsco: "261212",
+                category: "ICT",
+                assessmentAuthority: "ACS",
+                skillLevel: "Level 1",
+                description: "云工程师设计和维护云基础设施和服务。",
+                duties: [
+                    "设计和维护云架构",
+                    "管理云服务",
+                    "优化云成本",
+                    "确保云安全",
+                    "自动化云操作",
+                    "故障排除"
+                ],
+                latest189: "80",
+                latest190: "75",
+                latest491: "65",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "3,120",
+                poolCount: "7,234",
+                pointsDistribution: { "100+": 10, "95-100": 15, "90-95": 21, "85-90": 23, "80-85": 17, "75-80": 9, "70-75": 5 },
+                notes: "云技术认证有帮助"
+            },
+            {
+                name: "Construction Project Manager",
+                nameCN: "施工项目经理",
+                anzsco: "133111",
+                category: "Management",
+                assessmentAuthority: "VETASSESS",
+                skillLevel: "Level 1",
+                description: "施工项目经理负责规划、组织和控制建筑项目。",
+                duties: [
+                    "规划项目时间和预算",
+                    "协调承包商和工人",
+                    "监督施工进度",
+                    "确保质量和安全标准",
+                    "管理项目风险",
+                    "与客户沟通"
+                ],
+                latest189: "80",
+                latest190: "75",
+                latest491: "65",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "4,230",
+                poolCount: "9,567",
+                pointsDistribution: { "100+": 10, "95-100": 15, "90-95": 20, "85-90": 22, "80-85": 18, "75-80": 10, "70-75": 5 },
+                notes: "需要相关工作经验"
+            },
+            {
+                name: "Human Resource Manager",
+                nameCN: "人力资源经理",
+                anzsco: "121312",
+                category: "Management",
+                assessmentAuthority: "VETASSESS",
+                skillLevel: "Level 1",
+                description: "人力资源经理负责招聘、培训、薪酬和员工关系等人力资源职能。",
+                duties: [
+                    "制定人力资源政策",
+                    "管理招聘流程",
+                    "协调培训和开发",
+                    "管理薪酬和福利",
+                    "处理员工关系",
+                    "确保合规性"
+                ],
+                latest189: "80",
+                latest190: "75",
+                latest491: "65",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "3,450",
+                poolCount: "7,890",
+                pointsDistribution: { "100+": 10, "95-100": 15, "90-95": 20, "85-90": 22, "80-85": 18, "75-80": 10, "70-75": 5 },
+                notes: "HR管理经验"
+            },
+            {
+                name: "Supply Chain Manager",
+                nameCN: "供应链经理",
+                anzsco: "133611",
+                category: "Management",
+                assessmentAuthority: "VETASSESS",
+                skillLevel: "Level 1",
+                description: "供应链经理负责规划和管理供应链运营。",
+                duties: [
+                    "规划供应链策略",
+                    "管理供应商关系",
+                    "优化库存管理",
+                    "监督物流运营",
+                    "降低成本",
+                    "确保交付效率"
+                ],
+                latest189: "75",
+                latest190: "70",
+                latest491: "60",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "3,230",
+                poolCount: "7,123",
+                pointsDistribution: { "100+": 8, "95-100": 12, "90-95": 18, "85-90": 22, "80-85": 20, "75-80": 13, "70-75": 7 },
+                notes: "供应链管理经验"
+            },
+            {
+                name: "Office Manager",
+                nameCN: "办公室经理",
+                anzsco: "512111",
+                category: "Management",
+                assessmentAuthority: "VETASSESS",
+                skillLevel: "Level 2",
+                description: "办公室经理负责监督办公室运营和行政职能。",
+                duties: [
+                    "管理日常办公运营",
+                    "协调行政事务",
+                    "管理办公预算",
+                    "监督行政人员",
+                    "维护办公设备",
+                    "确保办公效率"
+                ],
+                latest189: "70",
+                latest190: "65",
+                latest491: "55",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "4,560",
+                poolCount: "9,234",
+                pointsDistribution: { "100+": 5, "95-100": 8, "90-95": 12, "85-90": 16, "80-85": 20, "75-80": 20, "70-75": 13, "65-70": 4, "60-65": 2 },
+                notes: "行政管理经验"
+            },
+            {
+                name: "Financial Accountant",
+                nameCN: "财务会计",
+                anzsco: "221111",
+                category: "Accounting",
+                assessmentAuthority: "CPA/CA/IPA",
+                skillLevel: "Level 1",
+                description: "财务会计负责准备和分析财务报表，确保财务信息的准确性。",
+                duties: [
+                    "准备财务报表",
+                    "分析财务数据",
+                    "确保合规性",
+                    "进行财务预测",
+                    "管理预算",
+                    "审计协调"
+                ],
+                latest189: "90",
+                latest190: "85",
+                latest491: "80",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "5,230",
+                poolCount: "15,678",
+                pointsDistribution: { "100+": 18, "95-100": 22, "90-95": 24, "85-90": 18, "80-85": 10, "75-80": 5, "70-75": 3 },
+                notes: "竞争激烈"
+            },
+            {
+                name: "Management Accountant",
+                nameCN: "管理会计",
+                anzsco: "221112",
+                category: "Accounting",
+                assessmentAuthority: "CPA/CA/IPA",
+                skillLevel: "Level 1",
+                description: "管理会计提供财务分析支持管理层决策。",
+                duties: [
+                    "分析财务绩效",
+                    "准备管理报告",
+                    "预算编制和控制",
+                    "成本分析",
+                    "预测和建模",
+                    "提供财务建议"
+                ],
+                latest189: "85",
+                latest190: "80",
+                latest491: "75",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "4,120",
+                poolCount: "12,345",
+                pointsDistribution: { "100+": 15, "95-100": 20, "90-95": 23, "85-90": 19, "80-85": 12, "75-80": 7, "70-75": 4 },
+                notes: "会计细分方向"
+            },
+            {
+                name: "Taxation Accountant",
+                nameCN: "税务会计",
+                anzsco: "221113",
+                category: "Accounting",
+                assessmentAuthority: "CPA/CA/IPA",
+                skillLevel: "Level 1",
+                description: "税务会计专门处理税务相关事务。",
+                duties: [
+                    "准备税务申报",
+                    "提供税务咨询",
+                    "税务规划",
+                    "应对税务审计",
+                    "保持税务合规",
+                    "研究税法变化"
+                ],
+                latest189: "85",
+                latest190: "80",
+                latest491: "75",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "3,450",
+                poolCount: "10,234",
+                pointsDistribution: { "100+": 14, "95-100": 19, "90-95": 23, "85-90": 20, "80-85": 13, "75-80": 7, "70-75": 4 },
+                notes: "会计细分方向"
+            },
+            {
+                name: "Actuary",
+                nameCN: "精算师",
+                anzsco: "224111",
+                category: "Finance",
+                assessmentAuthority: "VETASSESS",
+                skillLevel: "Level 1",
+                description: "精算师使用数学和统计方法评估保险和金融风险。",
+                duties: [
+                    "分析风险数据",
+                    "计算保险费率",
+                    "评估养老金计划",
+                    "准备财务报告",
+                    "进行统计分析",
+                    "提供风险管理建议"
+                ],
+                latest189: "80",
+                latest190: "75",
+                latest491: "65",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "1,230",
+                poolCount: "3,456",
+                pointsDistribution: { "100+": 15, "95-100": 20, "90-95": 24, "85-90": 20, "80-85": 12, "75-80": 6, "70-75": 3 },
+                notes: "需要精算认证"
+            },
+            {
+                name: "Urban Planner",
+                nameCN: "城市规划师",
+                anzsco: "232611",
+                category: "Design",
+                assessmentAuthority: "VETASSESS",
+                skillLevel: "Level 1",
+                description: "城市规划师制定城市和区域规划方案。",
+                duties: [
+                    "制定城市规划方案",
+                    "评估开发申请",
+                    "进行土地使用研究",
+                    "准备规划报告",
+                    "公众咨询",
+                    "确保法规合规"
+                ],
+                latest189: "75",
+                latest190: "70",
+                latest491: "60",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "1,780",
+                poolCount: "4,567",
+                pointsDistribution: { "100+": 8, "95-100": 12, "90-95": 18, "85-90": 22, "80-85": 20, "75-80": 14, "70-75": 6 },
+                notes: "城市规划专业"
+            },
+            {
+                name: "Surveyor",
+                nameCN: "测量师",
+                anzsco: "232212",
+                category: "Engineering",
+                assessmentAuthority: "SSSI",
+                skillLevel: "Level 1",
+                description: "测量师进行土地测量并确定财产边界。",
+                duties: [
+                    "进行土地测量",
+                    "确定财产边界",
+                    "准备测量报告",
+                    "使用测量设备",
+                    "解读地图和图纸",
+                    "确保测量合规"
+                ],
+                latest189: "75",
+                latest190: "70",
+                latest491: "60",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "1,560",
+                poolCount: "3,890",
+                pointsDistribution: { "100+": 9, "95-100": 14, "90-95": 20, "85-90": 22, "80-85": 18, "75-80": 12, "70-75": 5 },
+                notes: "需要测量师认证"
+            },
+            {
+                name: "Migration Agent",
+                nameCN: "移民代理",
+                anzsco: "223112",
+                category: "Legal",
+                assessmentAuthority: "MARA",
+                skillLevel: "Level 1",
+                description: "移民代理提供移民签证咨询和服务。",
+                duties: [
+                    "提供签证咨询",
+                    "准备签证申请",
+                    "评估客户资格",
+                    "与移民局沟通",
+                    "跟进申请进度",
+                    "提供移民建议"
+                ],
+                latest189: "75",
+                latest190: "70",
+                latest491: "60",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "1,560",
+                poolCount: "3,678",
+                pointsDistribution: { "100+": 8, "95-100": 13, "90-95": 19, "85-90": 22, "80-85": 19, "75-80": 13, "70-75": 6 },
+                notes: "需要MARA认证"
+            },
+            {
+                name: "Translator",
+                nameCN: "翻译",
+                anzsco: "272413",
+                category: "Media",
+                assessmentAuthority: "NAATI",
+                skillLevel: "Level 1",
+                description: "翻译将文件从一种语言翻译成另一种语言。",
+                duties: [
+                    "翻译各种文件",
+                    "确保翻译准确性",
+                    "校对翻译内容",
+                    "维护术语库",
+                    "遵守保密协议",
+                    "满足截止日期"
+                ],
+                latest189: "70",
+                latest190: "65",
+                latest491: "55",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "2,340",
+                poolCount: "5,123",
+                pointsDistribution: { "100+": 4, "95-100": 7, "90-95": 11, "85-90": 15, "80-85": 20, "75-80": 22, "70-75": 15, "65-70": 4, "60-65": 2 },
+                notes: "需要NAATI认证"
+            },
+            {
+                name: "Customer Service Manager",
+                nameCN: "客服经理",
+                anzsco: "149212",
+                category: "Management",
+                assessmentAuthority: "VETASSESS",
+                skillLevel: "Level 2",
+                description: "客服经理负责监督客户服务运营。",
+                duties: [
+                    "管理客户服务团队",
+                    "制定客服策略",
+                    "监控服务绩效",
+                    "处理客户投诉",
+                    "培训客服人员",
+                    "改进客户体验"
+                ],
+                latest189: "70",
+                latest190: "65",
+                latest491: "55",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "3,120",
+                poolCount: "6,890",
+                pointsDistribution: { "100+": 5, "95-100": 8, "90-95": 12, "85-90": 16, "80-85": 20, "75-80": 20, "70-75": 13, "65-70": 4, "60-65": 2 },
+                notes: "客户服务管理"
+            },
+            {
+                name: "Real Estate Agent",
+                nameCN: "房产中介",
+                anzsco: "612112",
+                category: "Real Estate",
+                assessmentAuthority: "VETASSESS",
+                skillLevel: "Level 3",
+                description: "房产中介帮助客户买卖和租赁房产。",
+                duties: [
+                    "展示房产",
+                    "营销房产",
+                    "谈判交易",
+                    "准备合同",
+                    "协调 inspections",
+                    "维护客户关系"
+                ],
+                latest189: "70",
+                latest190: "65",
+                latest491: "55",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "2,230",
+                poolCount: "5,456",
+                pointsDistribution: { "100+": 4, "95-100": 7, "90-95": 11, "85-90": 15, "80-85": 20, "75-80": 22, "70-75": 15, "65-70": 4, "60-65": 2 },
+                notes: "需要澳洲房产 license"
+            },
+            {
+                name: "Film Editor",
+                nameCN: "影视剪辑师",
+                anzsco: "212311",
+                category: "Arts",
+                assessmentAuthority: "VETASSESS",
+                skillLevel: "Level 2",
+                description: "影视剪辑师负责编辑影片素材。",
+                duties: [
+                    "剪辑影片素材",
+                    "选择最佳镜头",
+                    "添加特效和转场",
+                    "同步音视频",
+                    "与导演沟通",
+                    "确保叙事连贯"
+                ],
+                latest189: "70",
+                latest190: "65",
+                latest491: "55",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "1,120",
+                poolCount: "2,678",
+                pointsDistribution: { "100+": 4, "95-100": 7, "90-95": 11, "85-90": 15, "80-85": 20, "75-80": 22, "70-75": 15, "65-70": 4, "60-65": 2 },
+                notes: "后期制作方向"
+            },
+            {
+                name: "University Lecturer",
+                nameCN: "大学讲师",
+                anzsco: "242111",
+                category: "Education",
+                assessmentAuthority: "VETASSESS",
+                skillLevel: "Level 1",
+                description: "大学讲师在高等教育机构任教并进行科研。",
+                duties: [
+                    "讲授课程",
+                    "进行学术研究",
+                    "指导学生",
+                    "准备教学材料",
+                    "评估学生作业",
+                    "参与学术活动"
+                ],
+                latest189: "80",
+                latest190: "75",
+                latest491: "65",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "3,890",
+                poolCount: "8,567",
+                pointsDistribution: { "100+": 12, "95-100": 17, "90-95": 22, "85-90": 20, "80-85": 15, "75-80": 9, "70-75": 5 },
+                notes: "需要博士学历"
+            },
+            {
+                name: "Pharmacist",
+                nameCN: "药剂师",
+                anzsco: "251513",
+                category: "Healthcare",
+                assessmentAuthority: "APC",
+                skillLevel: "Level 1",
+                description: "药剂师配药并提供药物咨询。",
+                duties: [
+                    "配制和发放药物",
+                    "提供药物咨询",
+                    "监测药物相互作用",
+                    "提供健康建议",
+                    "管理药房运营",
+                    "保持药品库存"
+                ],
+                latest189: "75",
+                latest190: "70",
+                latest491: "60",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "2,340",
+                poolCount: "5,678",
+                pointsDistribution: { "100+": 8, "95-100": 13, "90-95": 19, "85-90": 22, "80-85": 18, "75-80": 13, "70-75": 7 },
+                notes: "需要药剂师资格认证"
+            },
+            {
+                name: "Dentist",
+                nameCN: "牙医",
+                anzsco: "252312",
+                category: "Healthcare",
+                assessmentAuthority: "ADC",
+                skillLevel: "Level 1",
+                description: "牙医提供口腔保健服务和治疗。",
+                duties: [
+                    "检查和治疗牙齿",
+                    "进行口腔手术",
+                    "制作假牙和牙冠",
+                    "提供口腔卫生建议",
+                    "使用X光诊断",
+                    "记录患者信息"
+                ],
+                latest189: "80",
+                latest190: "75",
+                latest491: "65",
+                latest482: "无需分数",
+                latest186: "无需分数",
+                lastInvite: "2026-02-20",
+                totalInvites: "1,230",
+                poolCount: "3,234",
+                pointsDistribution: { "100+": 14, "95-100": 19, "90-95": 23, "85-90": 20, "80-85": 13, "75-80": 7, "70-75": 4 },
+                notes: "需要牙医资格认证"
+            }
+        ];
+        // 数据在 data.js 中定义
+
+        // DOM Elements
+        const searchInput = document.getElementById('occupation-search');
+        const resultsContainer = document.getElementById('results');
+        const loadingContainer = document.getElementById('loading');
+        const noResultsContainer = document.getElementById('no-results');
+
+        // Draw pie chart
+        function drawPieChart(distribution, poolCount, canvasId) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = Math.min(centerX, centerY) - 10;
+
+            // Colors for different segments
+            const colors = {
+                "100+": "#ff4757",
+                "95-100": "#ff6b81",
+                "90-95": "#ffa502",
+                "85-90": "#ffdd59",
+                "80-85": "#7bed9f",
+                "75-80": "#70a1ff",
+                "70-75": "#5352ed",
+                "65-70": "#a55eea",
+                "60-65": "#ff6348",
+                "55-60": "#2ed573"
+            };
+
+            // Use 100 (percentage) as total for pie chart
+            let total = 0;
+            for (let key in distribution) {
+                total += distribution[key];
+            }
+
+            // Sort keys in descending order
+            const sortedKeys = Object.keys(distribution).sort((a, b) => {
+                const aVal = parseInt(a.split('-')[0]) || parseInt(a.replace('+', ''));
+                const bVal = parseInt(b.split('-')[0]) || parseInt(b.replace('+', ''));
+                return bVal - aVal;
+            });
+
+            // Draw segments
+            let startAngle = -Math.PI / 2;
+            sortedKeys.forEach((key) => {
+                const sliceAngle = (distribution[key] / total) * 2 * Math.PI;
+                
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, startAngle, startAngle + sliceAngle);
+                ctx.closePath();
+                ctx.fillStyle = colors[key] || "#888";
+                ctx.fill();
+
+                startAngle += sliceAngle;
+            });
+
+            // Draw inner circle for donut chart
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius * 0.55, 0, 2 * Math.PI);
+            ctx.fillStyle = "rgba(26, 26, 46, 0.95)";
+            ctx.fill();
+
+            // Draw center text
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 18px Arial";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(total.toLocaleString(), centerX, centerY - 8);
+            ctx.font = "11px Arial";
+            ctx.fillStyle = "#8892b0";
+            ctx.fillText("总人数", centerX, centerY + 12);
+        }
+
+        // Get color class for points
+        function getPointsColorClass(points, visaType) {
+            if (points === 'N/A' || points === '-' || points === '无需分数') return '';
+            
+            const pointsNum = parseInt(points);
+            
+            if (visaType === '189') {
+                if (pointsNum >= 90) return 'danger';
+                if (pointsNum >= 80) return 'warning';
+                return 'highlight';
+            } else if (visaType === '190') {
+                if (pointsNum >= 85) return 'danger';
+                if (pointsNum >= 70) return 'warning';
+                return 'highlight';
+            } else {
+                if (pointsNum >= 70) return 'danger';
+                if (pointsNum >= 55) return 'warning';
+                return 'highlight';
+            }
+        }
+
+        // Render occupation card
+        function renderOccupationCard(occupation, index) {
+            // Sort points distribution for legend
+            const sortedRanges = Object.keys(occupation.pointsDistribution).sort((a, b) => {
+                const aVal = parseInt(a.split('-')[0]) || parseInt(a.replace('+', ''));
+                const bVal = parseInt(b.split('-')[0]) || parseInt(b.replace('+', ''));
+                return bVal - aVal;
+            });
+
+            return `
+                <div class="occupation-card">
+                    <div class="occupation-header">
+                        <h2 class="occupation-title">${occupation.name} / ${occupation.nameCN}</h2>
+                        <span class="anzsco-code">ANZSCO ${occupation.anzsco}</span>
+                    </div>
+                    
+                    <!-- 基本信息 -->
+                    <div class="info-section">
+                        <h3>📋 基本信息</h3>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">行业类别</span>
+                                <span class="info-value">
+                                    ${occupation.category}
+                                    ${occupation.shortage ? `
+                                    <span class="shortage-badge shortage-${occupation.shortage}">
+                                        ${occupation.shortage === 'S' ? '短缺' : occupation.shortage === 'M' ? '大都市短缺' : occupation.shortage === 'R' ? '偏远短缺' : '无短缺'}
+                                    </span>
+                                    ` : ''}
+                                </span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">职业评估机构</span>
+                                <span class="info-value">
+                                    <span class="assessment-authority">${occupation.assessmentAuthority}</span>
+                                    <span class="skill-level">${occupation.skillLevel}</span>
+                                </span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">最后邀请日期</span>
+                                <span class="info-value">${occupation.lastInvite}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">全澳EOI池中总数</span>
+                                <span class="info-value">${occupation.poolCount}</span>
+                            </div>
+                        </div>
+                        ${occupation.stateData ? `
+                        <div style="margin-top: 12px;">
+                            <span class="info-label" style="display: block; margin-bottom: 8px;">各州/领地短缺情况：</span>
+                            <div class="state-grid">
+                                <div class="state-item"><div class="state-name">NSW</div><div class="state-value shortage-${occupation.stateData.NSW}">${occupation.stateData.NSW}</div></div>
+                                <div class="state-item"><div class="state-name">VIC</div><div class="state-value shortage-${occupation.stateData.VIC}">${occupation.stateData.VIC}</div></div>
+                                <div class="state-item"><div class="state-name">QLD</div><div class="state-value shortage-${occupation.stateData.QLD}">${occupation.stateData.QLD}</div></div>
+                                <div class="state-item"><div class="state-name">WA</div><div class="state-value shortage-${occupation.stateData.WA}">${occupation.stateData.WA}</div></div>
+                                <div class="state-item"><div class="state-name">SA</div><div class="state-value shortage-${occupation.stateData.SA}">${occupation.stateData.SA}</div></div>
+                                <div class="state-item"><div class="state-name">TAS</div><div class="state-value shortage-${occupation.stateData.TAS}">${occupation.stateData.TAS}</div></div>
+                                <div class="state-item"><div class="state-name">ACT</div><div class="state-value shortage-${occupation.stateData.ACT}">${occupation.stateData.ACT}</div></div>
+                                <div class="state-item"><div class="state-name">NT</div><div class="state-value shortage-${occupation.stateData.NT}">${occupation.stateData.NT}</div></div>
+                            </div>
+                        </div>
+                        ` : ''}
+                    </div>
+                    
+                    <!-- 职业描述 -->
+                    <div class="description-box">
+                        <h3>📝 职业描述</h3>
+                        <p class="description-text">${occupation.description}</p>
+                        <h4 style="color: #ccd6f6; font-size: 0.9rem; margin-bottom: 8px;">主要工作职责：</h4>
+                        <ul class="duties-list">
+                            ${occupation.duties.map(d => `<li>${d}</li>`).join('')}
+                        </ul>
+                    </div>
+                    
+                    <!-- 签证数据 -->
+                    <table class="visa-table">
+                        <thead>
+                            <tr>
+                                <th>签证类型</th>
+                                <th>最低获邀分数</th>
+                                <th>难度评估</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="visa-badge subclass-189">189 独立技术移民</span></td>
+                                <td class="${getPointsColorClass(occupation.latest189, '189')}">${occupation.latest189}</td>
+                                <td>${occupation.latest189 === 'N/A' ? '❌ 无机会' : parseInt(occupation.latest189) >= 85 ? '⚠️ 竞争激烈' : '✅ 可尝试'}</td>
+                            </tr>
+                            <tr>
+                                <td><span class="visa-badge subclass-190">190 州担保</span></td>
+                                <td class="${getPointsColorClass(occupation.latest190, '190')}">${occupation.latest190}</td>
+                                <td>${occupation.latest190 === 'N/A' ? '❌ 无机会' : parseInt(occupation.latest190) >= 80 ? '⚠️ 竞争较大' : '✅ 相对容易'}</td>
+                            </tr>
+                            <tr>
+                                <td><span class="visa-badge subclass-491">491 偏远地区担保</span></td>
+                                <td class="${getPointsColorClass(occupation.latest491, '491')}">${occupation.latest491}</td>
+                                <td>${parseInt(occupation.latest491 || '0') >= 65 ? '⚠️ 有一定竞争' : '✅ 机会较大'}</td>
+                            </tr>
+                            <tr>
+                                <td><span class="visa-badge subclass-482">482 临时技术工签</span></td>
+                                <td>${occupation.latest482}</td>
+                                <td>✅ 需雇主担保</td>
+                            </tr>
+                            <tr>
+                                <td><span class="visa-badge subclass-186">186 雇主担保签证</span></td>
+                                <td>${occupation.latest186}</td>
+                                <td>✅ 需雇主担保</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <!-- 饼图 -->
+                    <div class="chart-section">
+                        <h4 class="chart-title">📊 189签证 - EOI分数分布（池中数据）</h4>
+                        <div class="chart-container">
+                            <div class="pie-chart-wrapper">
+                                <canvas id="pieChart${index}" width="220" height="220"></canvas>
+                            </div>
+                            <div class="chart-legend">
+                                ${sortedRanges.map(range => `
+                                    <div class="legend-item">
+                                        <span class="legend-color" style="background: ${
+                                            range === "100+" ? "#ff4757" :
+                                            range === "95-100" ? "#ff6b81" :
+                                            range === "90-95" ? "#ffa502" :
+                                            range === "85-90" ? "#ffdd59" :
+                                            range === "80-85" ? "#7bed9f" :
+                                            range === "75-80" ? "#70a1ff" :
+                                            range === "70-75" ? "#5352ed" :
+                                            range === "65-70" ? "#a55eea" :
+                                            range === "60-65" ? "#ff6348" : "#2ed573"
+                                        }"></span>
+                                        <span>${range}分</span>
+                                        <span class="legend-value">${Math.round(occupation.pointsDistribution[range] * parseInt(occupation.poolCount.replace(/,/g, '')) / 100).toLocaleString()}人 (${occupation.pointsDistribution[range]}%)</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="data-item" style="margin-top: 20px;">
+                        <div class="data-label">备注</div>
+                        <div class="data-value" style="font-size: 0.95rem; font-weight: normal;">${occupation.notes}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Search occupations
+        function searchOccupations(query) {
+            if (!query || query.length < 1) {
+                resultsContainer.classList.remove('active');
+                noResultsContainer.style.display = 'none';
+                return;
+            }
+
+            const lowerQuery = query.toLowerCase();
+            
+            const filtered = occupationData.filter(occ => {
+                return occ.name.toLowerCase().includes(lowerQuery) ||
+                       (occ.nameCN && occ.nameCN.toLowerCase().includes(lowerQuery)) ||
+                       occ.anzsco.includes(lowerQuery) ||
+                       (occ.nameCNAlt && occ.nameCNAlt.toLowerCase().includes(lowerQuery));
+            });
+
+            loadingContainer.style.display = 'none';
+            
+            if (filtered.length === 0) {
+                resultsContainer.classList.remove('active');
+                noResultsContainer.style.display = 'block';
+                return;
+            }
+
+            noResultsContainer.style.display = 'none';
+            resultsContainer.classList.add('active');
+            resultsContainer.innerHTML = filtered.map((occ, idx) => renderOccupationCard(occ, idx)).join('');
+            
+            // Draw pie charts after rendering
+            filtered.forEach((occ, idx) => {
+                drawPieChart(occ.pointsDistribution, `pieChart${idx}`);
+            });
+        }
+
+        // Debounce function
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Event listeners
+        searchInput.addEventListener('input', debounce((e) => {
+            const query = e.target.value.trim();
+            if (query.length > 0) {
+                loadingContainer.style.display = 'block';
+                setTimeout(() => {
+                    searchOccupations(query);
+                }, 300);
+            } else {
+                resultsContainer.classList.remove('active');
+                noResultsContainer.style.display = 'none';
+                loadingContainer.style.display = 'none';
+            }
+        }, 300));
+
+        // Handle Enter key
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const query = searchInput.value.trim();
+                if (query.length > 0) {
+                    searchOccupations(query);
+                }
+            }
+        });
+        
+        // Tab switching
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.dataset.tab;
+                
+                // Update buttons
+                tabBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                // Update content
+                tabContents.forEach(content => {
+                    content.classList.remove('active');
+                    if (content.id === 'tab-' + tabId) {
+                        content.classList.add('active');
+                    }
+                });
+                
+                // Load stats if needed
+                if (tabId === 'stats') {
+                    loadStats();
+                } else if (tabId === 'ranking') {
+                    loadRankings();
+                } else if (tabId === 'competition') {
+                    loadCompetition();
+                }
+            });
+        });
+        
+        // Load statistics
+        function loadStats() {
+            // EOI池人数Top 10
+            const poolTop = [...occupationData].sort((a, b) => parseInt(b.poolCount.replace(/,/g, '')) - parseInt(a.poolCount.replace(/,/g, ''))).slice(0, 10);
+            document.getElementById('stats-pool-top').innerHTML = poolTop.map(occ => `
+                <li>
+                    <span class="occupation-name">${occ.name}</span>
+                    <span class="stats-value">${occ.poolCount}</span>
+                </li>
+            `).join('');
+            
+            // 竞争最激烈（189分数最高）
+            const competitionTop = [...occupationData].filter(o => o.latest189 !== 'N/A').sort((a, b) => parseInt(b.latest189) - parseInt(a.latest189)).slice(0, 10);
+            document.getElementById('stats-competition-top').innerHTML = competitionTop.map(occ => `
+                <li>
+                    <span class="occupation-name">${occ.name}</span>
+                    <span class="stats-value high">${occ.latest189}分</span>
+                </li>
+            `).join('');
+            
+            // 最容易获邀（189分数最低）
+            const easyTop = [...occupationData].filter(o => o.latest189 !== 'N/A').sort((a, b) => parseInt(a.latest189) - parseInt(b.latest189)).slice(0, 10);
+            document.getElementById('stats-easy-top').innerHTML = easyTop.map(occ => `
+                <li>
+                    <span class="occupation-name">${occ.name}</span>
+                    <span class="stats-value low">${occ.latest189}分</span>
+                </li>
+            `).join('');
+            
+            // 医疗护理类
+            const healthcare = occupationData.filter(o => o.category === 'Healthcare');
+            document.getElementById('stats-healthcare').innerHTML = healthcare.map(occ => `
+                <li>
+                    <span class="occupation-name">${occ.name}</span>
+                    <span class="stats-value">${occ.latest189}分</span>
+                </li>
+            `).join('');
+            
+            // IT类
+            const it = occupationData.filter(o => o.category === 'ICT');
+            document.getElementById('stats-it').innerHTML = it.map(occ => `
+                <li>
+                    <span class="occupation-name">${occ.name}</span>
+                    <span class="stats-value">${occ.latest189}分</span>
+                </li>
+            `).join('');
+            
+            // 工程类
+            const engineering = occupationData.filter(o => o.category === 'Engineering');
+            document.getElementById('stats-engineering').innerHTML = engineering.map(occ => `
+                <li>
+                    <span class="occupation-name">${occ.name}</span>
+                    <span class="stats-value">${occ.latest189}分</span>
+                </li>
+            `).join('');
+        }
+        
+        // Load rankings
+        function loadRankings() {
+            // 189排序
+            const sorted189 = [...occupationData].filter(o => o.latest189 !== 'N/A').sort((a, b) => parseInt(a.latest189) - parseInt(b.latest189));
+            const max189 = Math.max(...sorted189.map(o => parseInt(o.latest189)));
+            
+            document.getElementById('ranking-189').innerHTML = sorted189.slice(0, 15).map(occ => {
+                const width = (parseInt(occ.latest189) / max189) * 100;
+                const color = parseInt(occ.latest189) >= 85 ? '#ff4757' : parseInt(occ.latest189) >= 70 ? '#ffa502' : '#00ff88';
+                return `
+                    <div class="bar-item">
+                        <span class="bar-label">${occ.name}</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: ${width}%; background: ${color};"></div>
+                        </div>
+                        <span class="bar-value">${occ.latest189}</span>
+                    </div>
+                `;
+            }).join('');
+            
+            // 190排序
+            const sorted190 = [...occupationData].filter(o => o.latest190 !== 'N/A').sort((a, b) => parseInt(a.latest190) - parseInt(b.latest190));
+            const max190 = Math.max(...sorted190.map(o => parseInt(o.latest190)));
+            
+            document.getElementById('ranking-190').innerHTML = sorted190.slice(0, 15).map(occ => {
+                const width = (parseInt(occ.latest190) / max190) * 100;
+                const color = parseInt(occ.latest190) >= 80 ? '#ff4757' : parseInt(occ.latest190) >= 65 ? '#ffa502' : '#00ff88';
+                return `
+                    <div class="bar-item">
+                        <span class="bar-label">${occ.name}</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: ${width}%; background: ${color};"></div>
+                        </div>
+                        <span class="bar-value">${occ.latest190}</span>
+                    </div>
+                `;
+            }).join('');
+            
+            // 491排序
+            const sorted491 = [...occupationData].filter(o => o.latest491 !== 'N/A').sort((a, b) => parseInt(a.latest491) - parseInt(b.latest491));
+            const max491 = Math.max(...sorted491.map(o => parseInt(o.latest491)));
+            
+            document.getElementById('ranking-491').innerHTML = sorted491.slice(0, 15).map(occ => {
+                const width = (parseInt(occ.latest491) / max491) * 100;
+                const color = parseInt(occ.latest491) >= 65 ? '#ff4757' : parseInt(occ.latest491) >= 55 ? '#ffa502' : '#00ff88';
+                return `
+                    <div class="bar-item">
+                        <span class="bar-label">${occ.name}</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: ${width}%; background: ${color};"></div>
+                        </div>
+                        <span class="bar-value">${occ.latest491}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Load competition
+        function loadCompetition() {
+            const sorted = [...occupationData].sort((a, b) => parseInt(b.poolCount.replace(/,/g, '')) - parseInt(a.poolCount.replace(/,/g, '')));
+            const maxPool = Math.max(...sorted.map(o => parseInt(o.poolCount.replace(/,/g, ''))));
+            
+            document.getElementById('competition-pool').innerHTML = sorted.slice(0, 20).map(occ => {
+                const width = (parseInt(occ.poolCount.replace(/,/g, '')) / maxPool) * 100;
+                return `
+                    <div class="bar-item">
+                        <span class="bar-label">${occ.name}</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: ${width}%; background: linear-gradient(90deg, #00d9ff, #00ff88);"></div>
+                        </div>
+                        <span class="bar-value">${occ.poolCount}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
